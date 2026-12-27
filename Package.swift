@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "Agent", targets: ["Agent"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
@@ -25,6 +26,7 @@ let package = Package(
         .target(
             name: "Agent",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Kernel", package: "kernel"),
@@ -35,7 +37,8 @@ let package = Package(
         .testTarget(
             name: "Agent Tests",
             dependencies: [
-                .target(name: "Agent")
+                .target(name: "Agent"),
+                .product(name: "File System Test Support", package: "file-system"),
             ]
         ),
     ],
