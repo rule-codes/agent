@@ -1,4 +1,5 @@
 import Agent
+import Foundation
 import Testing
 
 @Suite struct `Agent.Session Tests` {
@@ -45,5 +46,23 @@ import Testing
         #expect(directory.session(for: [.runtime(process: .init(42), started: Self.now)]) == nil)
         #expect(directory.session(for: [.runtime(process: .init(42), started: Self.now - .seconds(200))])?.id == session.id)
         #expect(directory.session(for: [.inherited(session.id)])?.id == session.id)
+    }
+
+    @Test func `a session decoded from its encoding is the session`() throws {
+        let running = try Self.session(state: .working, updated: Self.now, process: 42)
+        var bare = try Self.session(state: .idle, updated: Self.now)
+        bare.directory = nil
+        #expect(try JSONDecoder().decode([Agent.Session].self, from: JSONEncoder().encode([running, bare])) == [running, bare])
+    }
+
+    @Test func `the first of two records of one session is the one a directory keeps`() throws {
+        let first = try Self.session(state: .idle, updated: Self.now)
+        let second = try Self.session(state: .working, updated: Self.now)
+        #expect(Agent.Directory([first, second], at: Self.now).session(for: [.inherited(first.id)])?.state == .idle)
+    }
+
+    @Test func `a host keeps its process, start and provider`() {
+        let host = Agent.Host(process: .init(42), started: Self.now, provider: Self.provider)
+        #expect(host.process == .init(42) && host.started == Self.now && host.provider == Self.provider)
     }
 }

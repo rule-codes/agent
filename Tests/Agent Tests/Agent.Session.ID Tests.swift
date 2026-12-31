@@ -1,4 +1,5 @@
 import Agent
+import Foundation
 import Testing
 
 @Suite struct `Agent.Session.ID Tests` {
@@ -17,5 +18,12 @@ import Testing
         #expect(Agent.Session.ID.inherited(from: ["SECOND_SESSION=\(Self.a)", "FIRST_SESSION=\(Self.a)"], naming: Self.names) == id)
         #expect(Agent.Session.ID.inherited(from: ["FIRST_SESSION=\(Self.a)", "SECOND_SESSION=\(Self.b)"], naming: Self.names) == nil)
         #expect(Agent.Session.ID.inherited(from: ["FIRST_SESSION=not-a-uuid"], naming: Self.names) == nil)
+    }
+
+    @Test func `an identifier is encoded as its text, and other text is none`() throws {
+        let id = try #require(Agent.Session.ID(Self.a))
+        #expect(try JSONDecoder().decode([Agent.Session.ID].self, from: JSONEncoder().encode([id])) == [id])
+        #expect(try JSONDecoder().decode([Swift.String].self, from: JSONEncoder().encode([id])) == [Self.a])
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode([Agent.Session.ID].self, from: Data(#"["not-a-uuid"]"#.utf8)) }
     }
 }

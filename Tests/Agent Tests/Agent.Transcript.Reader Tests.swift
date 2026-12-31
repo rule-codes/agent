@@ -51,4 +51,14 @@ import Testing
             #expect(reader.read(at: Self.now()).isEmpty)
         }
     }
+
+    @Test func `of two transcripts the working session comes first`() throws {
+        try File.Directory.temporary { folder in
+            let other = "00000000-0000-4000-8000-000000000002"
+            try File(folder.path / "\(Self.id).jsonl").write.atomic([Byte](utf8: "idle\n").span)
+            try File(folder.path / "\(other).jsonl").write.atomic([Byte](utf8: "working\n").span)
+            var reader = Self.reader(folder)
+            #expect(reader.read(at: Self.now()).map(\.id.description) == [other, Self.id])
+        }
+    }
 }
