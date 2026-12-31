@@ -17,3 +17,5 @@ extension Agent {
         }
     }
 }
+
+extension Agent.Transcript: Swift.Hashable {}

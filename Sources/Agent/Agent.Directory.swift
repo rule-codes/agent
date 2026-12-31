@@ -34,3 +34,6 @@ extension Agent.Directory {
         return nil
     }
 }
+
+extension Agent.Directory: Swift.Equatable {}
+extension Agent.Directory: Swift.Hashable {}
