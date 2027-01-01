@@ -4,10 +4,18 @@ import Testing
 
 @Suite(.hang) struct `Agent.Sessions Tests` {
     struct Cancelled: _Concurrency::Clock {
-        var now: ContinuousClock.Instant { ContinuousClock().now }
+        struct Instant: InstantProtocol {
+            var offset: Duration
+
+            func advanced(by duration: Duration) -> Instant { Instant(offset: offset + duration) }
+            func duration(to other: Instant) -> Duration { other.offset - offset }
+            static func < (lhs: Instant, rhs: Instant) -> Bool { lhs.offset < rhs.offset }
+        }
+
+        var now: Instant { Instant(offset: .zero) }
         var minimumResolution: Duration { .zero }
 
-        func sleep(until deadline: ContinuousClock.Instant, tolerance: Duration?) async throws {
+        func sleep(until deadline: Instant, tolerance: Duration?) async throws {
             throw CancellationError()
         }
     }
