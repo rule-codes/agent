@@ -3,14 +3,14 @@ import Kernel
 import Time
 
 extension Agent.Transcript.Reader {
-    static func recent(in folder: File.Directory, at now: Time.Instant) -> [File.Path] {
+    static func recent(in folder: File.Directory, at now: Time.Instant, age: Duration?) -> [File.Path] {
         var seen = 0
         var recent: [(path: File.Path, modified: Time.Instant)] = []
         do throws(File.Directory.Walk.Error) {
             try folder.walk.files { file in
                 seen += 1
                 if file.path.string.hasSuffix(".jsonl"), id(file.path) != nil, let info = info(file.path),
-                    info.times.modification.duration(to: now) <= .seconds(86_400)
+                    age.map({ info.times.modification.duration(to: now) <= $0 }) ?? true
                 {
                     recent.append((file.path, info.times.modification))
                 }

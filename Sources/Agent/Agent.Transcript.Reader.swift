@@ -9,6 +9,7 @@ extension Agent.Transcript {
         public let provider: Agent.Session.Provider
         public let state: Agent.Session.State
         public let basis: Swift.String
+        public let age: Duration?
         let apply: @Sendable ([Byte], inout Agent.Transcript) -> Void
         var found: [File.Path] = []
         var discovered: Time.Instant?
@@ -19,12 +20,14 @@ extension Agent.Transcript {
             provider: Agent.Session.Provider,
             state: Agent.Session.State,
             basis: Swift.String,
+            age: Duration? = nil,
             apply: @escaping @Sendable ([Byte], inout Agent.Transcript) -> Void
         ) {
             self.folder = folder
             self.provider = provider
             self.state = state
             self.basis = basis
+            self.age = age
             self.apply = apply
         }
     }
@@ -34,7 +37,7 @@ extension Agent.Transcript.Reader {
     public mutating func read(at now: Time.Instant) -> [Agent.Session] {
         if discovered.map({ $0.duration(to: now) >= .seconds(10) }) ?? true {
             discovered = now
-            found = Self.recent(in: folder, at: now)
+            found = Self.recent(in: folder, at: now, age: age)
         }
         var sessions: [Agent.Session.ID: Agent.Session] = [:]
         var files: [File.Path: Followed] = [:]

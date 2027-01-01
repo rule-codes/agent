@@ -5,12 +5,13 @@ import Testing
 @Suite struct `Agent.Transcript.Reader Tests` {
     static let id = "00000000-0000-4000-8000-000000000001"
 
-    static func reader(_ folder: File.Directory) -> Agent.Transcript.Reader {
+    static func reader(_ folder: File.Directory, age: Duration? = nil) -> Agent.Transcript.Reader {
         Agent.Transcript.Reader(
             folder: folder,
             provider: .init(rawValue: "example"),
             state: .unknown,
-            basis: "fixture"
+            basis: "fixture",
+            age: age
         ) { line, transcript in
             switch line {
             case [Byte](utf8: "working"): transcript.session.state = .working
@@ -49,6 +50,19 @@ import Testing
             try File(folder.path / "notes.jsonl").write.atomic([Byte](utf8: "working\n").span)
             var reader = Self.reader(folder)
             #expect(reader.read(at: Self.now()).isEmpty)
+        }
+    }
+
+    @Test func `how far back transcripts are read is the caller's to say`() throws {
+        try File.Directory.temporary { folder in
+            try File(folder.path / "\(Self.id).jsonl").write.atomic([Byte](utf8: "idle\n").span)
+            let later = Self.now() + .seconds(2_592_000)
+            var unbounded = Self.reader(folder)
+            #expect(unbounded.read(at: later).map(\.id.description) == [Self.id])
+            var month = Self.reader(folder, age: .seconds(2_678_400))
+            #expect(month.read(at: later).map(\.id.description) == [Self.id])
+            var day = Self.reader(folder, age: .seconds(86_400))
+            #expect(day.read(at: later).isEmpty)
         }
     }
 
