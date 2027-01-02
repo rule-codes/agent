@@ -12,8 +12,6 @@ extension Agent.Sessions {
                     var state = initial
                     while !Task.isCancelled {
                         continuation.yield(read(&state, Time.Instant.realtime()))
-                        // swift-linter:disable:next do throws for typed catch
-                        // REASON: Clock.sleep throws untyped; cancellation is the only failure, and it ends the loop.
                         do { try await clock.sleep(for: .seconds(2)) } catch { break }
                     }
                     continuation.finish()
