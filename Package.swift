@@ -13,7 +13,11 @@ let package = Package(
     ],
     products: [
         .library(name: "Agent", targets: ["Agent"]),
+        .library(name: "Agent Context", targets: ["Agent Context"]),
         .library(name: "Agent Test Support", targets: ["Agent Test Support"]),
+    ],
+    traits: [
+        .trait(name: "Context", description: "Agent Context: what an agent is given and when, each entry under a condition over facts")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -21,6 +25,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
+        .package(url: "https://github.com/rule-codes/logic", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -39,6 +44,16 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Agent Context",
+            dependencies: [
+                .target(name: "Agent"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Context"])),
+                .product(name: "Logic", package: "logic", condition: .when(traits: ["Context"])),
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["Context"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Context"])),
+            ]
+        ),
+        .target(
             name: "Agent Test Support",
             dependencies: [
                 .target(name: "Agent")
@@ -51,6 +66,15 @@ let package = Package(
                 .target(name: "Agent Test Support"),
                 .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+            ]
+        ),
+        .testTarget(
+            name: "Agent Context Tests",
+            dependencies: [
+                .target(name: "Agent"),
+                .target(name: "Agent Context"),
+                .product(name: "Logic", package: "logic", condition: .when(traits: ["Context"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Context"])),
             ]
         ),
     ],
