@@ -56,7 +56,8 @@ let package = Package(
         .target(
             name: "Agent Test Support",
             dependencies: [
-                .target(name: "Agent")
+                .target(name: "Agent"),
+                .target(name: "Agent Context"),
             ]
         ),
         .testTarget(
@@ -73,6 +74,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Agent"),
                 .target(name: "Agent Context"),
+                .target(name: "Agent Test Support"),
                 .product(name: "Logic", package: "logic", condition: .when(traits: ["Context"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Context"])),
             ]
