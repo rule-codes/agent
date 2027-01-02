@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Agent", targets: ["Agent"])
+        .library(name: "Agent", targets: ["Agent"]),
+        .library(name: "Agent Test Support", targets: ["Agent Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -37,10 +38,17 @@ let package = Package(
                 .product(name: "Product Macro", package: "product"),
             ]
         ),
+        .target(
+            name: "Agent Test Support",
+            dependencies: [
+                .target(name: "Agent")
+            ]
+        ),
         .testTarget(
             name: "Agent Tests",
             dependencies: [
                 .target(name: "Agent"),
+                .target(name: "Agent Test Support"),
                 .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
